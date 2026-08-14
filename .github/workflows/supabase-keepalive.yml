@@ -1,0 +1,21 @@
+name: Supabase keep-alive
+
+# Free-tier Supabase projects pause after ~7 days without API traffic.
+# One lightweight query a day keeps the Athar backend awake.
+on:
+  schedule:
+    - cron: '17 6 * * *' # daily 06:17 UTC
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query Supabase REST API
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' \
+            "https://bfsumlgnfrjjepabwgfz.supabase.co/rest/v1/locations?select=id&limit=1" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}")
+          echo "Supabase responded with HTTP $status"
+          [ "$status" = "200" ] || exit 1
